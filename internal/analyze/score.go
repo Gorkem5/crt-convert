@@ -10,6 +10,8 @@ const (
 	scoreStep    = 2.0 // per step lost
 )
 
+// TODO: make the weights configurable per game (flag or header in the file).
+
 // Score is positive when the result favours the attacker.
 func Score(c table.Cell) float64 {
 	s := 0.0

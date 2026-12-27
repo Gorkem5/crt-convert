@@ -194,6 +194,8 @@ func runCheck(args []string) error {
 	return nil
 }
 
+// TODO: roundtrip only goes through the model, it'd be nice to also check
+// format A -> format B -> format A on the raw bytes.
 func runRoundtrip(args []string) error {
 	if len(args) == 0 {
 		return fmt.Errorf("roundtrip needs at least one file")

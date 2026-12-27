@@ -80,6 +80,8 @@ func ReadMarkdown(r io.Reader) (*table.Table, error) {
 	return t, nil
 }
 
+// FIXME: escaped pipes (\|) inside a cell aren't handled, results never
+// contain one so it only matters for the heading/odds labels.
 func splitMdRow(line string) []string {
 	line = strings.TrimPrefix(line, "|")
 	line = strings.TrimSuffix(line, "|")
