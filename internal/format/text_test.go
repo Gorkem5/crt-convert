@@ -67,6 +67,27 @@ func TestReadTextErrors(t *testing.T) {
 	}
 }
 
+func TestReadTextPipeInName(t *testing.T) {
+	tb, err := ReadText(strings.NewReader("name: Hex | Area CRT\ndice: 1d6\nodds: 1:1\n1 | AE\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tb.Name != "Hex | Area CRT" {
+		t.Errorf("name = %q", tb.Name)
+	}
+}
+
+func TestReadTextCRLF(t *testing.T) {
+	src := "name: X\r\ndice: 1d6\r\nodds: 1:1 2:1\r\n1 | AE | DR\r\n"
+	tb, err := ReadText(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tb.Name != "X" || tb.Cell(1, 1).String() != "DR" {
+		t.Errorf("got %q / %v", tb.Name, tb.Cell(1, 1))
+	}
+}
+
 func TestTextRoundTrip(t *testing.T) {
 	for _, name := range []string{"bastogne.crt", "skirmish.crt"} {
 		a := loadText(t, name)

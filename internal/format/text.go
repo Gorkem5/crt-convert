@@ -29,9 +29,9 @@ func ReadText(r io.Reader) (*table.Table, error) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		if strings.Contains(line, "|") {
+		if isRowLine(line) {
 			if len(t.Odds) == 0 {
-				return nil, fmt.Errorf("line %d: row before odds: line", lineNo)
+				return nil, fmt.Errorf("line %d: row before the odds: header", lineNo)
 			}
 			parts := strings.Split(line, "|")
 			lo, hi, err := parseRollRange(strings.TrimSpace(parts[0]))
@@ -83,12 +83,17 @@ func ReadText(r io.Reader) (*table.Table, error) {
 		return nil, err
 	}
 	if !haveDice {
-		return nil, fmt.Errorf("no dice: line")
+		return nil, fmt.Errorf("missing dice: header")
 	}
 	if err := t.Normalize(); err != nil {
 		return nil, err
 	}
 	return t, nil
+}
+
+// a row starts with a digit and has a pipe; headers never start with a digit
+func isRowLine(line string) bool {
+	return line[0] >= '0' && line[0] <= '9' && strings.Contains(line, "|")
 }
 
 func parseRollRange(s string) (int, int, error) {
@@ -120,8 +125,12 @@ func WriteText(w io.Writer, t *table.Table) error {
 	fmt.Fprintf(bw, "odds: %s\n", strings.Join(labels, " "))
 	for _, row := range t.Rows {
 		fmt.Fprintf(bw, "%-3d", row.Roll)
-		for _, c := range row.Cells {
-			fmt.Fprintf(bw, " | %-5s", c.String())
+		for i, c := range row.Cells {
+			if i == len(row.Cells)-1 {
+				fmt.Fprintf(bw, " | %s", c.String())
+			} else {
+				fmt.Fprintf(bw, " | %-5s", c.String())
+			}
 		}
 		bw.WriteString("\n")
 	}
