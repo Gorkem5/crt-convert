@@ -3,6 +3,7 @@ package main
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -45,6 +46,24 @@ func TestConvertBadExtension(t *testing.T) {
 	}
 	if err := runConvert([]string{"-to", "json", p}); err == nil {
 		t.Error("unknown extension should need -from")
+	}
+}
+
+func TestLoadStdin(t *testing.T) {
+	src := strings.NewReader("{\"dice\":\"1d6\",\"odds\":[\"1:1\"],\"rows\":[{\"roll\":1,\"results\":[\"DR\"]}]}")
+	tb, err := loadFrom(src, "-", "json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if tb.Cell(1, 0).String() != "DR" {
+		t.Errorf("got %v", tb.Cell(1, 0))
+	}
+	if _, err := loadFrom(strings.NewReader("x"), "", ""); err == nil {
+		t.Error("stdin without -from should fail")
+	}
+	_, err = loadFrom(strings.NewReader("nope"), "", "json")
+	if err == nil || !strings.HasPrefix(err.Error(), "<stdin>:") {
+		t.Errorf("error should mention <stdin>: %v", err)
 	}
 }
 

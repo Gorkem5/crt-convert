@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -37,6 +38,9 @@ func main() {
 		fmt.Fprintf(os.Stderr, "unknown command %q\n\n%s", os.Args[1], usage)
 		os.Exit(2)
 	}
+	if errors.Is(err, flag.ErrHelp) {
+		return
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "crt-convert:", err)
 		os.Exit(1)
@@ -45,6 +49,10 @@ func main() {
 
 // load reads a table from a path ("" or "-" means stdin).
 func load(path, fromName string) (*table.Table, error) {
+	return loadFrom(os.Stdin, path, fromName)
+}
+
+func loadFrom(stdin io.Reader, path, fromName string) (*table.Table, error) {
 	var f format.Format
 	var err error
 	if fromName != "" {
@@ -57,7 +65,8 @@ func load(path, fromName string) (*table.Table, error) {
 	if err != nil {
 		return nil, err
 	}
-	var r io.Reader = os.Stdin
+	r := stdin
+	label := "<stdin>"
 	if path != "" && path != "-" {
 		file, err := os.Open(path)
 		if err != nil {
@@ -65,10 +74,11 @@ func load(path, fromName string) (*table.Table, error) {
 		}
 		defer file.Close()
 		r = file
+		label = path
 	}
 	t, err := f.Read(r)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %v", path, err)
+		return nil, fmt.Errorf("%s: %v", label, err)
 	}
 	return t, nil
 }
