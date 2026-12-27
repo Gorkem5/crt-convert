@@ -101,26 +101,43 @@ type Table struct {
 
 // Equal compares everything that matters for a round trip.
 func (t *Table) Equal(o *Table) bool {
-	if t.Name != o.Name || t.Dice != o.Dice || len(t.Odds) != len(o.Odds) || len(t.Rows) != len(o.Rows) {
-		return false
+	return t.Diff(o) == ""
+}
+
+// Diff describes the first difference between two tables, or "" if there is none.
+func (t *Table) Diff(o *Table) string {
+	if t.Name != o.Name {
+		return fmt.Sprintf("name %q vs %q", t.Name, o.Name)
+	}
+	if t.Dice != o.Dice {
+		return fmt.Sprintf("dice %s vs %s", t.Dice, o.Dice)
+	}
+	if len(t.Odds) != len(o.Odds) {
+		return fmt.Sprintf("%d odds columns vs %d", len(t.Odds), len(o.Odds))
+	}
+	if len(t.Rows) != len(o.Rows) {
+		return fmt.Sprintf("%d rows vs %d", len(t.Rows), len(o.Rows))
 	}
 	for i := range t.Odds {
-		if t.Odds[i].Label != o.Odds[i].Label {
-			return false
+		if t.Odds[i].Label != o.Odds[i].Label || t.Odds[i].Diff != o.Odds[i].Diff {
+			return fmt.Sprintf("column %d is %q vs %q", i+1, t.Odds[i].Label, o.Odds[i].Label)
 		}
 	}
 	for i := range t.Rows {
 		a, b := t.Rows[i], o.Rows[i]
-		if a.Roll != b.Roll || len(a.Cells) != len(b.Cells) {
-			return false
+		if a.Roll != b.Roll {
+			return fmt.Sprintf("row %d is roll %d vs %d", i+1, a.Roll, b.Roll)
+		}
+		if len(a.Cells) != len(b.Cells) {
+			return fmt.Sprintf("roll %d has %d results vs %d", a.Roll, len(a.Cells), len(b.Cells))
 		}
 		for j := range a.Cells {
 			if !a.Cells[j].Equal(b.Cells[j]) {
-				return false
+				return fmt.Sprintf("roll %d @ %s: %s vs %s", a.Roll, t.Odds[j].Label, a.Cells[j], b.Cells[j])
 			}
 		}
 	}
-	return true
+	return ""
 }
 
 // Normalize sorts the rows by roll and makes sure the shape is sane
