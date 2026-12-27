@@ -129,6 +129,12 @@ func (t *Table) Normalize() error {
 	if len(t.Odds) == 0 {
 		return fmt.Errorf("table has no odds columns")
 	}
+	if len(t.Rows) == 0 {
+		return fmt.Errorf("table has no rows")
+	}
+	if strings.ContainsAny(t.Name, "\r\n") {
+		return fmt.Errorf("table name can't contain a line break")
+	}
 	sort.SliceStable(t.Rows, func(i, j int) bool { return t.Rows[i].Roll < t.Rows[j].Roll })
 	for i, row := range t.Rows {
 		if len(row.Cells) != len(t.Odds) {
