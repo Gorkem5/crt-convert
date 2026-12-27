@@ -78,6 +78,30 @@ func TestRoundtripCommand(t *testing.T) {
 	}
 }
 
+func TestCheckCommand(t *testing.T) {
+	if err := runCheck([]string{filepath.Join("testdata", "bastogne.crt")}); err != nil {
+		t.Errorf("clean table failed: %v", err)
+	}
+	if err := runCheck([]string{filepath.Join("testdata", "sloppy.crt")}); err == nil {
+		t.Error("sloppy table should fail")
+	}
+	// a table that only has warnings passes normally but not with -strict
+	warny := filepath.Join(t.TempDir(), "w.crt")
+	src := "dice: 1d2\nodds: 1:1 2:1\n1 | NE | NE\n2 | DR | DR\n"
+	if err := os.WriteFile(warny, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := runCheck([]string{warny}); err != nil {
+		t.Errorf("warnings only should pass: %v", err)
+	}
+	if err := runCheck([]string{"-strict", warny}); err == nil {
+		t.Error("-strict should fail on warnings")
+	}
+	if err := runCheck(nil); err == nil {
+		t.Error("no files should be an error")
+	}
+}
+
 func TestRoundtripBadFile(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "broken.crt")
