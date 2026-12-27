@@ -29,6 +29,9 @@ func ParseDice(s string) (Dice, error) {
 	if err != nil || sides < 2 {
 		return Dice{}, fmt.Errorf("bad dice %q", s)
 	}
+	if n > 10 || sides > 100 {
+		return Dice{}, fmt.Errorf("dice %q too big (max 10d100)", s)
+	}
 	return Dice{N: n, Sides: sides}, nil
 }
 

@@ -28,7 +28,7 @@ func TestParseCell(t *testing.T) {
 }
 
 func TestParseCellErrors(t *testing.T) {
-	for _, in := range []string{"XX", "A", "A0", "EX0", "NE/DR", "D-1"} {
+	for _, in := range []string{"XX", "A", "A0", "EX0", "NE/DR", "D-1", "DR/", "/AE"} {
 		if _, err := ParseCell(in); err == nil {
 			t.Errorf("%q should fail", in)
 		}
@@ -53,6 +53,9 @@ func TestDice(t *testing.T) {
 	}
 	if math.Abs(sum-1) > 1e-9 {
 		t.Errorf("sum = %v", sum)
+	}
+	if _, err := ParseDice("99999d99999"); err == nil {
+		t.Error("huge dice should fail")
 	}
 	d, _ = ParseDice("d10")
 	if d.N != 1 || d.Sides != 10 {

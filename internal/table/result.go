@@ -73,7 +73,11 @@ func parseToken(s string) (Token, error) {
 // ParseCell parses something like "DR", "A1/DR" or "-".
 func ParseCell(s string) (Cell, error) {
 	var cell Cell
-	for _, p := range strings.Split(s, "/") {
+	parts := strings.Split(s, "/")
+	for _, p := range parts {
+		if len(parts) > 1 && strings.TrimSpace(p) == "" {
+			return nil, fmt.Errorf("empty result in %q", s)
+		}
 		tok, err := parseToken(p)
 		if err != nil {
 			return nil, err
