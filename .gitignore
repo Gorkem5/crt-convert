@@ -1,0 +1,29 @@
+# Built binary
+/crt-convert
+
+# Build output
+/bin
+/dist
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test / coverage
+*.test
+*.out
+coverage.txt
+coverage.html
+coverage.xml
+cover.out
+*.coverprofile
+
+# Go workspace
+go.work
+go.work.sum
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
