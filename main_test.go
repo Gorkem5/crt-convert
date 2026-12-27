@@ -32,6 +32,23 @@ func TestConvertChain(t *testing.T) {
 	}
 }
 
+func TestConvertCollapse(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "c.crt")
+	if err := runConvert([]string{"-collapse", "-o", out, filepath.Join("testdata", "skirmish.crt")}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(got), "4-5") || !strings.Contains(string(got), "9-10") {
+		t.Errorf("expected ranges in:\n%s", got)
+	}
+	if err := runConvert([]string{"-collapse", "-to", "json", filepath.Join("testdata", "skirmish.crt")}); err == nil {
+		t.Error("-collapse with json should be refused")
+	}
+}
+
 func TestConvertNeedsTarget(t *testing.T) {
 	if err := runConvert([]string{filepath.Join("testdata", "bastogne.crt")}); err == nil {
 		t.Error("should complain about missing -to")
