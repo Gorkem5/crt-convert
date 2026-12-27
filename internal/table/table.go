@@ -1,0 +1,130 @@
+package table
+
+import (
+	"fmt"
+	"strconv"
+	"strings"
+)
+
+type Dice struct {
+	N     int
+	Sides int
+}
+
+func ParseDice(s string) (Dice, error) {
+	s = strings.ToLower(strings.TrimSpace(s))
+	i := strings.Index(s, "d")
+	if i < 0 {
+		return Dice{}, fmt.Errorf("bad dice %q", s)
+	}
+	n := 1
+	if i > 0 {
+		var err error
+		n, err = strconv.Atoi(s[:i])
+		if err != nil || n < 1 {
+			return Dice{}, fmt.Errorf("bad dice %q", s)
+		}
+	}
+	sides, err := strconv.Atoi(s[i+1:])
+	if err != nil || sides < 2 {
+		return Dice{}, fmt.Errorf("bad dice %q", s)
+	}
+	return Dice{N: n, Sides: sides}, nil
+}
+
+func (d Dice) String() string { return fmt.Sprintf("%dd%d", d.N, d.Sides) }
+
+func (d Dice) Min() int { return d.N }
+func (d Dice) Max() int { return d.N * d.Sides }
+
+// Dist returns the probability of each total, indexed by the total
+// (so entries below Min() are zero).
+func (d Dice) Dist() []float64 {
+	dist := []float64{1}
+	for i := 0; i < d.N; i++ {
+		next := make([]float64, len(dist)+d.Sides)
+		for total, p := range dist {
+			if p == 0 {
+				continue
+			}
+			for face := 1; face <= d.Sides; face++ {
+				next[total+face] += p / float64(d.Sides)
+			}
+		}
+		dist = next
+	}
+	return dist
+}
+
+// Odds is one column header. Either a ratio (3:1) or a differential (+2).
+type Odds struct {
+	Label string
+	Value float64
+	Diff  bool
+}
+
+func ParseOdds(s string) (Odds, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return Odds{}, fmt.Errorf("empty odds label")
+	}
+	if i := strings.Index(s, ":"); i >= 0 {
+		a, err1 := strconv.Atoi(s[:i])
+		d, err2 := strconv.Atoi(s[i+1:])
+		if err1 != nil || err2 != nil || a < 1 || d < 1 {
+			return Odds{}, fmt.Errorf("bad odds ratio %q", s)
+		}
+		return Odds{Label: s, Value: float64(a) / float64(d)}, nil
+	}
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return Odds{}, fmt.Errorf("bad odds column %q", s)
+	}
+	return Odds{Label: s, Value: float64(n), Diff: true}, nil
+}
+
+type Row struct {
+	Roll  int
+	Cells []Cell
+}
+
+type Table struct {
+	Name string
+	Dice Dice
+	Odds []Odds
+	Rows []Row
+}
+
+// Equal compares everything that matters for a round trip.
+func (t *Table) Equal(o *Table) bool {
+	if t.Name != o.Name || t.Dice != o.Dice || len(t.Odds) != len(o.Odds) || len(t.Rows) != len(o.Rows) {
+		return false
+	}
+	for i := range t.Odds {
+		if t.Odds[i].Label != o.Odds[i].Label {
+			return false
+		}
+	}
+	for i := range t.Rows {
+		a, b := t.Rows[i], o.Rows[i]
+		if a.Roll != b.Roll || len(a.Cells) != len(b.Cells) {
+			return false
+		}
+		for j := range a.Cells {
+			if !a.Cells[j].Equal(b.Cells[j]) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// Cell returns the result for roll r in column col, or nil if there is no such row.
+func (t *Table) Cell(r, col int) Cell {
+	for _, row := range t.Rows {
+		if row.Roll == r && col < len(row.Cells) {
+			return row.Cells[col]
+		}
+	}
+	return nil
+}
