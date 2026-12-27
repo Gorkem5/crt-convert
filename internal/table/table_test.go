@@ -7,13 +7,13 @@ import (
 
 func TestParseCell(t *testing.T) {
 	cases := map[string]string{
-		"dr":     "DR",
-		"A1/DR":  "A1/DR",
-		" ex ":   "EX",
-		"EX1":    "EX",
-		"ex2":    "EX2",
-		"-":      "NE",
-		"d2/ar":  "D2/AR",
+		"dr":    "DR",
+		"A1/DR": "A1/DR",
+		" ex ":  "EX",
+		"EX1":   "EX",
+		"ex2":   "EX2",
+		"-":     "NE",
+		"d2/ar": "D2/AR",
 	}
 	for in, want := range cases {
 		c, err := ParseCell(in)

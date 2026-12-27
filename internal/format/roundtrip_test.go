@@ -96,9 +96,9 @@ func TestCSVErrors(t *testing.T) {
 
 func TestJSONOddities(t *testing.T) {
 	bad := map[string]string{
-		"no rows":    `{"dice":"1d6","odds":["1:1"],"rows":[]}`,
-		"newline":    `{"name":"a\nb","dice":"1d6","odds":["1:1"],"rows":[{"roll":1,"results":["AE"]}]}`,
-		"trailing":   `{"dice":"1d6","odds":["1:1"],"rows":[{"roll":1,"results":["AE"]}]} {}`,
+		"no rows":  `{"dice":"1d6","odds":["1:1"],"rows":[]}`,
+		"newline":  `{"name":"a\nb","dice":"1d6","odds":["1:1"],"rows":[{"roll":1,"results":["AE"]}]}`,
+		"trailing": `{"dice":"1d6","odds":["1:1"],"rows":[{"roll":1,"results":["AE"]}]} {}`,
 	}
 	for name, src := range bad {
 		if _, err := ReadJSON(strings.NewReader(src)); err == nil {
