@@ -2,6 +2,7 @@ package table
 
 import (
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 )
@@ -120,6 +121,24 @@ func (t *Table) Equal(o *Table) bool {
 		}
 	}
 	return true
+}
+
+// Normalize sorts the rows by roll and makes sure the shape is sane
+// (same number of cells as odds columns, no duplicate rolls).
+func (t *Table) Normalize() error {
+	if len(t.Odds) == 0 {
+		return fmt.Errorf("table has no odds columns")
+	}
+	sort.SliceStable(t.Rows, func(i, j int) bool { return t.Rows[i].Roll < t.Rows[j].Roll })
+	for i, row := range t.Rows {
+		if len(row.Cells) != len(t.Odds) {
+			return fmt.Errorf("roll %d has %d results but there are %d odds columns", row.Roll, len(row.Cells), len(t.Odds))
+		}
+		if i > 0 && t.Rows[i-1].Roll == row.Roll {
+			return fmt.Errorf("roll %d appears twice", row.Roll)
+		}
+	}
+	return nil
 }
 
 // Cell returns the result for roll r in column col, or nil if there is no such row.

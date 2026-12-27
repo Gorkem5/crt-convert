@@ -1,0 +1,129 @@
+package format
+
+import (
+	"bufio"
+	"fmt"
+	"io"
+	"strconv"
+	"strings"
+
+	"github.com/Gorkem5/crt-convert/internal/table"
+)
+
+// ReadText parses the native .crt format:
+//
+//	# comment
+//	name: Standard Combat
+//	dice: 1d6
+//	odds: 1:2 1:1 2:1
+//	1   | AE | AR | DR
+//	2-3 | AR | DR | DR
+func ReadText(r io.Reader) (*table.Table, error) {
+	t := &table.Table{}
+	haveDice := false
+	sc := bufio.NewScanner(r)
+	lineNo := 0
+	for sc.Scan() {
+		lineNo++
+		line := strings.TrimSpace(sc.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if strings.Contains(line, "|") {
+			if len(t.Odds) == 0 {
+				return nil, fmt.Errorf("line %d: row before odds: line", lineNo)
+			}
+			parts := strings.Split(line, "|")
+			lo, hi, err := parseRollRange(strings.TrimSpace(parts[0]))
+			if err != nil {
+				return nil, fmt.Errorf("line %d: %v", lineNo, err)
+			}
+			cells := make([]table.Cell, 0, len(parts)-1)
+			for _, p := range parts[1:] {
+				c, err := table.ParseCell(p)
+				if err != nil {
+					return nil, fmt.Errorf("line %d: %v", lineNo, err)
+				}
+				cells = append(cells, c)
+			}
+			for roll := lo; roll <= hi; roll++ {
+				// each row gets its own copy of the slice
+				t.Rows = append(t.Rows, table.Row{Roll: roll, Cells: append([]table.Cell(nil), cells...)})
+			}
+			continue
+		}
+		key, val, ok := strings.Cut(line, ":")
+		if !ok {
+			return nil, fmt.Errorf("line %d: don't understand %q", lineNo, line)
+		}
+		val = strings.TrimSpace(val)
+		switch strings.ToLower(strings.TrimSpace(key)) {
+		case "name":
+			t.Name = val
+		case "dice":
+			d, err := table.ParseDice(val)
+			if err != nil {
+				return nil, fmt.Errorf("line %d: %v", lineNo, err)
+			}
+			t.Dice = d
+			haveDice = true
+		case "odds":
+			for _, f := range strings.Fields(val) {
+				o, err := table.ParseOdds(f)
+				if err != nil {
+					return nil, fmt.Errorf("line %d: %v", lineNo, err)
+				}
+				t.Odds = append(t.Odds, o)
+			}
+		default:
+			return nil, fmt.Errorf("line %d: unknown header %q", lineNo, key)
+		}
+	}
+	if err := sc.Err(); err != nil {
+		return nil, err
+	}
+	if !haveDice {
+		return nil, fmt.Errorf("no dice: line")
+	}
+	if err := t.Normalize(); err != nil {
+		return nil, err
+	}
+	return t, nil
+}
+
+func parseRollRange(s string) (int, int, error) {
+	if a, b, ok := strings.Cut(s, "-"); ok {
+		lo, err1 := strconv.Atoi(strings.TrimSpace(a))
+		hi, err2 := strconv.Atoi(strings.TrimSpace(b))
+		if err1 != nil || err2 != nil || hi < lo {
+			return 0, 0, fmt.Errorf("bad roll range %q", s)
+		}
+		return lo, hi, nil
+	}
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0, 0, fmt.Errorf("bad roll %q", s)
+	}
+	return n, n, nil
+}
+
+func WriteText(w io.Writer, t *table.Table) error {
+	bw := bufio.NewWriter(w)
+	if t.Name != "" {
+		fmt.Fprintf(bw, "name: %s\n", t.Name)
+	}
+	fmt.Fprintf(bw, "dice: %s\n", t.Dice)
+	labels := make([]string, len(t.Odds))
+	for i, o := range t.Odds {
+		labels[i] = o.Label
+	}
+	fmt.Fprintf(bw, "odds: %s\n", strings.Join(labels, " "))
+	for _, row := range t.Rows {
+		fmt.Fprintf(bw, "%-3d", row.Roll)
+		for _, c := range row.Cells {
+			fmt.Fprintf(bw, " | %-5s", c.String())
+		}
+		bw.WriteString("\n")
+	}
+	return bw.Flush()
+}
