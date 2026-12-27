@@ -19,6 +19,7 @@ usage:
   crt-convert convert [-from fmt] [-to fmt] [-o file] [file]
   crt-convert roundtrip file...
   crt-convert check [-strict] file...
+  crt-convert stats file...
 
 formats: text (.crt), csv, json, md
 `
@@ -36,6 +37,8 @@ func main() {
 		err = runRoundtrip(os.Args[2:])
 	case "check":
 		err = runCheck(os.Args[2:])
+	case "stats":
+		err = runStats(os.Args[2:])
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 	default:
@@ -126,6 +129,25 @@ func runConvert(args []string) error {
 		return err
 	}
 	return os.WriteFile(*out, buf.Bytes(), 0o644)
+}
+
+func runStats(args []string) error {
+	if len(args) == 0 {
+		return fmt.Errorf("stats needs at least one file")
+	}
+	for i, path := range args {
+		t, err := load(path, "")
+		if err != nil {
+			return err
+		}
+		if i > 0 {
+			fmt.Println()
+		}
+		if err := analyze.WriteStats(os.Stdout, t); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func runCheck(args []string) error {

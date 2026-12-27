@@ -102,6 +102,15 @@ func TestCheckCommand(t *testing.T) {
 	}
 }
 
+func TestStatsCommand(t *testing.T) {
+	if err := runStats([]string{filepath.Join("testdata", "skirmish.crt")}); err != nil {
+		t.Error(err)
+	}
+	if err := runStats(nil); err == nil {
+		t.Error("no files should fail")
+	}
+}
+
 func TestRoundtripBadFile(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "broken.crt")
