@@ -20,6 +20,7 @@ var All = []Format{
 	{Name: "text", Exts: []string{".crt", ".txt"}, Read: ReadText, Write: WriteText},
 	{Name: "csv", Exts: []string{".csv"}, Read: ReadCSV, Write: WriteCSV},
 	{Name: "json", Exts: []string{".json"}, Read: ReadJSON, Write: WriteJSON},
+	{Name: "md", Exts: []string{".md", ".markdown"}, Read: ReadMarkdown, Write: WriteMarkdown},
 }
 
 func ByName(name string) (Format, error) {
