@@ -1,0 +1,11 @@
+# Winter CRT for a Bulge-ish divisional game.
+# Odds are attacker:defender strength, always rounded in favour of the defender.
+name: Bastogne Winter CRT
+dice: 1d6
+odds: 1:2 1:1 2:1 3:1 4:1 5:1
+1 | AE    | AE    | A1/AR | AR    | NE    | DR
+2 | AE    | A1/AR | AR    | NE    | DR    | DR
+3 | A1/AR | AR    | NE    | DR    | D1/DR | D1
+4 | AR    | NE    | DR    | D1/DR | D1    | DE
+5 | NE    | DR    | D1/DR | D1    | DE    | DE
+6 | DR    | D1/DR | D1    | DE    | DE    | DE
