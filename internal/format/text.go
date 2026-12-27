@@ -96,6 +96,15 @@ func isRowLine(line string) bool {
 	return line[0] >= '0' && line[0] <= '9' && strings.Contains(line, "|")
 }
 
+func sameCells(a, b table.Row) bool {
+	for i := range a.Cells {
+		if !a.Cells[i].Equal(b.Cells[i]) {
+			return false
+		}
+	}
+	return true
+}
+
 func parseRollRange(s string) (int, int, error) {
 	if a, b, ok := strings.Cut(s, "-"); ok {
 		lo, err1 := strconv.Atoi(strings.TrimSpace(a))
@@ -113,6 +122,16 @@ func parseRollRange(s string) (int, int, error) {
 }
 
 func WriteText(w io.Writer, t *table.Table) error {
+	return writeText(w, t, false)
+}
+
+// WriteTextCollapsed is like WriteText but merges neighbouring rolls with
+// identical results into ranges (4-5 | ...).
+func WriteTextCollapsed(w io.Writer, t *table.Table) error {
+	return writeText(w, t, true)
+}
+
+func writeText(w io.Writer, t *table.Table, collapse bool) error {
 	bw := bufio.NewWriter(w)
 	if t.Name != "" {
 		fmt.Fprintf(bw, "name: %s\n", t.Name)
@@ -123,10 +142,22 @@ func WriteText(w io.Writer, t *table.Table) error {
 		labels[i] = o.Label
 	}
 	fmt.Fprintf(bw, "odds: %s\n", strings.Join(labels, " "))
-	for _, row := range t.Rows {
-		fmt.Fprintf(bw, "%-3d", row.Roll)
-		for i, c := range row.Cells {
-			if i == len(row.Cells)-1 {
+	for i := 0; i < len(t.Rows); i++ {
+		row := t.Rows[i]
+		label := strconv.Itoa(row.Roll)
+		if collapse {
+			j := i
+			for j+1 < len(t.Rows) && t.Rows[j+1].Roll == t.Rows[j].Roll+1 && sameCells(row, t.Rows[j+1]) {
+				j++
+			}
+			if j > i {
+				label = fmt.Sprintf("%d-%d", row.Roll, t.Rows[j].Roll)
+				i = j
+			}
+		}
+		fmt.Fprintf(bw, "%-5s", label)
+		for k, c := range row.Cells {
+			if k == len(row.Cells)-1 {
 				fmt.Fprintf(bw, " | %s", c.String())
 			} else {
 				fmt.Fprintf(bw, " | %-5s", c.String())

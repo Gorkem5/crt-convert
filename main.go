@@ -16,7 +16,7 @@ import (
 const usage = `crt-convert - combat results table converter
 
 usage:
-  crt-convert convert [-from fmt] [-to fmt] [-o file] [file]
+  crt-convert convert [-from fmt] [-to fmt] [-o file] [-collapse] [file]
   crt-convert roundtrip file...
   crt-convert check [-strict] file...
   crt-convert stats file...
@@ -95,6 +95,7 @@ func runConvert(args []string) error {
 	from := fs.String("from", "", "input format (default: guess from extension)")
 	to := fs.String("to", "", "output format (default: guess from -o)")
 	out := fs.String("o", "", "output file (default: stdout)")
+	collapse := fs.Bool("collapse", false, "text output: merge identical neighbouring rolls into ranges")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -121,7 +122,15 @@ func runConvert(args []string) error {
 	}
 
 	var buf bytes.Buffer
-	if err := wf.Write(&buf, t); err != nil {
+	if *collapse {
+		if wf.Name != "text" {
+			return fmt.Errorf("-collapse only works with text output")
+		}
+		err = format.WriteTextCollapsed(&buf, t)
+	} else {
+		err = wf.Write(&buf, t)
+	}
+	if err != nil {
 		return err
 	}
 	if *out == "" {

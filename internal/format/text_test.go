@@ -88,6 +88,48 @@ func TestReadTextCRLF(t *testing.T) {
 	}
 }
 
+func TestWriteTextCollapsed(t *testing.T) {
+	src := "dice: 1d6\nodds: 1:1 2:1\n1 | NE | DR\n2 | AR | DR\n3 | AR | DR\n4 | AR | DR\n5 | AR | D1\n6 | AR | D1\n"
+	tb, err := ReadText(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	if err := WriteTextCollapsed(&buf, tb); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	for _, want := range []string{"\n2-4   |", "\n5-6   |", "\n1     |"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in\n%s", want, out)
+		}
+	}
+	back, err := ReadText(strings.NewReader(out))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d := tb.Diff(back); d != "" {
+		t.Errorf("collapse changed the table: %s", d)
+	}
+}
+
+func TestCollapseKeepsGaps(t *testing.T) {
+	// 1 and 3 are equal but 2 is something else, so no range
+	tb, _ := ReadText(strings.NewReader("dice: 1d6\nodds: 1:1\n1 | NE\n2 | DR\n3 | NE\n"))
+	var buf bytes.Buffer
+	WriteTextCollapsed(&buf, tb)
+	if strings.Contains(buf.String(), "-") {
+		t.Errorf("unexpected range:\n%s", buf.String())
+	}
+	// missing roll 2 between two equal rows: not a range either
+	tb, _ = ReadText(strings.NewReader("dice: 1d6\nodds: 1:1\n1 | NE\n3 | NE\n"))
+	buf.Reset()
+	WriteTextCollapsed(&buf, tb)
+	if strings.Contains(buf.String(), "1-3") {
+		t.Errorf("range across a missing roll:\n%s", buf.String())
+	}
+}
+
 func TestTextRoundTrip(t *testing.T) {
 	for _, name := range []string{"bastogne.crt", "skirmish.crt"} {
 		a := loadText(t, name)
