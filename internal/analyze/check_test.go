@@ -87,6 +87,28 @@ func TestNonMonotoneRow(t *testing.T) {
 	}
 }
 
+func TestOutOfOrderSkipsRowWarnings(t *testing.T) {
+	tb := mustText(t, "dice: 1d2\nodds: 2:1 1:1\n1 | DR | NE\n2 | DE | DR\n")
+	for _, is := range Check(tb) {
+		if is.Sev == Warning && strings.Contains(is.Msg, "worse for the attacker") {
+			t.Errorf("unexpected: %s", is.Msg)
+		}
+	}
+}
+
+func TestSameOddsReportedOnce(t *testing.T) {
+	tb := mustText(t, "dice: 1d2\nodds: 2:1 4:2\n1 | NE | NE\n2 | DR | DR\n")
+	n := 0
+	for _, is := range Check(tb) {
+		if strings.Contains(is.Msg, "2:1") && strings.Contains(is.Msg, "4:2") {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("same columns reported %d times", n)
+	}
+}
+
 func TestIdenticalColumns(t *testing.T) {
 	tb := mustText(t, "dice: 1d2\nodds: 1:1 2:1\n1 | NE | NE\n2 | DR | DR\n")
 	if !hasIssue(Check(tb), Warning, "identical results") {
