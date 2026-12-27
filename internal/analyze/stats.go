@@ -70,16 +70,16 @@ func WriteStats(w io.Writer, t *table.Table) error {
 	}
 	fmt.Fprintf(w, "%s, %s\n\n", title, t.Dice)
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', tabwriter.AlignRight)
-	fmt.Fprintln(tw, "odds\tE[att]\tE[def]\tP(AE)\tP(DE)\tP(AR)\tP(DR)\tP(NE)\tscore\tstep\t")
+	fmt.Fprintln(tw, "odds\tatt steps\tdef steps\tP(AE)\tP(DE)\tP(AR)\tP(DR)\tP(NE)\tscore\tstep\t")
+	all := Stats(t)
+	cover := all[0].Covered // same for every column
 	prev := 0.0
-	cover := 1.0
-	for i, cs := range Stats(t) {
+	for i, cs := range all {
 		step := ""
 		if i > 0 {
 			step = fmt.Sprintf("%+.2f", cs.Score-prev)
 		}
 		prev = cs.Score
-		cover = cs.Covered
 		fmt.Fprintf(tw, "%s\t%.2f\t%.2f\t%s\t%s\t%s\t%s\t%s\t%+.2f\t%s\t\n",
 			cs.Odds, cs.AttSteps, cs.DefSteps,
 			pct(cs.PAttElim), pct(cs.PDefElim), pct(cs.PAttRet), pct(cs.PDefRet), pct(cs.PNoEffect),
