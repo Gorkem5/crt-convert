@@ -2,12 +2,12 @@
 name: Skirmish Differential
 dice: 2d6
 odds: -3 -2 -1 0 +1 +2 +3
-2     | AE    | AE    | A2    | A1/AR | EX    | EX    | DR
-3     | AE    | A2    | A1/AR | A1    | AR    | EX    | DR
-4-5   | A2    | A1/AR | A1    | AR    | NE    | DR    | D1
-6     | A1/AR | A1    | AR    | NE    | DR    | D1    | D1/DR
-7     | A1    | AR    | NE    | DR    | D1    | D1/DR | D2
-8     | AR    | NE    | DR    | D1    | D1/DR | D2    | D2/DR
+2     | AE    | AE    | A2    | A1/AR | AR    | EX    | DR
+3     | AE    | A2    | A1/AR | A1    | EX    | DR    | D1
+4-5   | A2    | A1/AR | A1    | AR    | NE    | DR    | D1/DR
+6     | A1/AR | A1    | AR    | NE    | DR    | D1    | D2
+7     | A1    | AR    | NE    | DR    | D1    | D1/DR | D2/DR
+8     | AR    | NE    | DR    | D1    | D1/DR | D2    | DE
 9-10  | NE    | DR    | D1    | D1/DR | D2    | D2/DR | DE
 11    | DR    | D1    | D1/DR | D2    | D2/DR | DE    | DE
 12    | D1    | D1/DR | D2    | D2/DR | DE    | DE    | DE

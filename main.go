@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 
+	"github.com/Gorkem5/crt-convert/internal/analyze"
 	"github.com/Gorkem5/crt-convert/internal/format"
 	"github.com/Gorkem5/crt-convert/internal/table"
 )
@@ -17,6 +18,7 @@ const usage = `crt-convert - combat results table converter
 usage:
   crt-convert convert [-from fmt] [-to fmt] [-o file] [file]
   crt-convert roundtrip file...
+  crt-convert check [-strict] file...
 
 formats: text (.crt), csv, json, md
 `
@@ -32,6 +34,8 @@ func main() {
 		err = runConvert(os.Args[2:])
 	case "roundtrip":
 		err = runRoundtrip(os.Args[2:])
+	case "check":
+		err = runCheck(os.Args[2:])
 	case "-h", "--help", "help":
 		fmt.Print(usage)
 	default:
@@ -122,6 +126,41 @@ func runConvert(args []string) error {
 		return err
 	}
 	return os.WriteFile(*out, buf.Bytes(), 0o644)
+}
+
+func runCheck(args []string) error {
+	fs := flag.NewFlagSet("check", flag.ContinueOnError)
+	strict := fs.Bool("strict", false, "treat warnings as errors")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() == 0 {
+		return fmt.Errorf("check needs at least one file")
+	}
+	bad := 0
+	for _, path := range fs.Args() {
+		t, err := load(path, "")
+		if err != nil {
+			fmt.Printf("%s: error: %v\n", path, err)
+			bad++
+			continue
+		}
+		issues := analyze.Check(t)
+		failed := false
+		for _, is := range issues {
+			fmt.Printf("%s: %s: %s\n", path, is.Sev, is.Msg)
+			if is.Sev == analyze.Error || *strict {
+				failed = true
+			}
+		}
+		if failed {
+			bad++
+		}
+	}
+	if bad > 0 {
+		return fmt.Errorf("%d file(s) with problems", bad)
+	}
+	return nil
 }
 
 func runRoundtrip(args []string) error {

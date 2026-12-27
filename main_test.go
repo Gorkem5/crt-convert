@@ -78,6 +78,18 @@ func TestRoundtripCommand(t *testing.T) {
 	}
 }
 
+func TestCheckCommand(t *testing.T) {
+	if err := runCheck([]string{filepath.Join("testdata", "bastogne.crt")}); err != nil {
+		t.Errorf("clean table failed: %v", err)
+	}
+	if err := runCheck([]string{filepath.Join("testdata", "sloppy.crt")}); err == nil {
+		t.Error("sloppy table should fail")
+	}
+	if err := runCheck(nil); err == nil {
+		t.Error("no files should be an error")
+	}
+}
+
 func TestRoundtripBadFile(t *testing.T) {
 	dir := t.TempDir()
 	p := filepath.Join(dir, "broken.crt")

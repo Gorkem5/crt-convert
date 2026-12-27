@@ -4,8 +4,8 @@ name: Bastogne Winter CRT
 dice: 1d6
 odds: 1:2 1:1 2:1 3:1 4:1 5:1
 1 | AE    | AE    | A1/AR | AR    | NE    | DR
-2 | AE    | A1/AR | AR    | NE    | DR    | DR
-3 | A1/AR | AR    | NE    | DR    | D1/DR | D1
-4 | AR    | NE    | DR    | D1/DR | D1    | DE
-5 | NE    | DR    | D1/DR | D1    | DE    | DE
-6 | DR    | D1/DR | D1    | DE    | DE    | DE
+2 | AE    | A1/AR | AR    | NE    | DR    | D1
+3 | A1/AR | AR    | NE    | DR    | D1    | D1/DR
+4 | AR    | NE    | DR    | D1    | D1/DR | DE
+5 | NE    | DR    | D1    | D1/DR | DE    | DE
+6 | DR    | D1    | D1/DR | DE    | DE    | DE
