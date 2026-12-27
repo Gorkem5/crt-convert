@@ -49,6 +49,26 @@ func TestRoundTripChain(t *testing.T) {
 	}
 }
 
+// regression: Excel puts a BOM at the start of its csv export (#15)
+func TestBOMIsIgnored(t *testing.T) {
+	orig := loadText(t, "bastogne.crt")
+	for _, f := range All {
+		var buf bytes.Buffer
+		buf.WriteString("\xEF\xBB\xBF")
+		if err := f.Write(&buf, orig); err != nil {
+			t.Fatal(err)
+		}
+		back, err := f.Read(&buf)
+		if err != nil {
+			t.Errorf("%s with BOM: %v", f.Name, err)
+			continue
+		}
+		if d := orig.Diff(back); d != "" {
+			t.Errorf("%s with BOM: %s", f.Name, d)
+		}
+	}
+}
+
 func TestByPath(t *testing.T) {
 	f, err := ByPath("tables/FOO.CSV")
 	if err != nil || f.Name != "csv" {

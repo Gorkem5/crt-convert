@@ -1,6 +1,7 @@
 package format
 
 import (
+	"bufio"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -43,6 +44,15 @@ func ByPath(path string) (Format, error) {
 		}
 	}
 	return Format{}, fmt.Errorf("can't guess the format of %q, use -from/-to", path)
+}
+
+// skipBOM drops a leading UTF-8 byte order mark (Excel and Notepad add one).
+func skipBOM(r io.Reader) io.Reader {
+	br := bufio.NewReader(r)
+	if b, err := br.Peek(3); err == nil && b[0] == 0xEF && b[1] == 0xBB && b[2] == 0xBF {
+		br.Discard(3)
+	}
+	return br
 }
 
 // build assembles a table from the pieces the structured formats give us.
