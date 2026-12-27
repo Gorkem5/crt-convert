@@ -22,7 +22,7 @@ type jsonRow struct {
 
 func ReadJSON(r io.Reader) (*table.Table, error) {
 	var jt jsonTable
-	dec := json.NewDecoder(r)
+	dec := json.NewDecoder(skipBOM(r))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(&jt); err != nil {
 		return nil, err

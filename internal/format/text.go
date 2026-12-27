@@ -21,7 +21,7 @@ import (
 func ReadText(r io.Reader) (*table.Table, error) {
 	t := &table.Table{}
 	haveDice := false
-	sc := bufio.NewScanner(r)
+	sc := bufio.NewScanner(skipBOM(r))
 	lineNo := 0
 	for sc.Scan() {
 		lineNo++

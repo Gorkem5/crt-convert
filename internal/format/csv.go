@@ -19,7 +19,7 @@ import (
 //	roll,1:2,1:1,2:1
 //	1,AE,AR,DR
 func ReadCSV(r io.Reader) (*table.Table, error) {
-	br := bufio.NewReader(r)
+	br := bufio.NewReader(skipBOM(r))
 	var name, dice string
 	var body bytes.Buffer
 	for {

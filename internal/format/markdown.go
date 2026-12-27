@@ -22,7 +22,7 @@ import (
 func ReadMarkdown(r io.Reader) (*table.Table, error) {
 	var name, dice string
 	var rows [][]string
-	sc := bufio.NewScanner(r)
+	sc := bufio.NewScanner(skipBOM(r))
 	for sc.Scan() {
 		line := strings.TrimSpace(sc.Text())
 		switch {
