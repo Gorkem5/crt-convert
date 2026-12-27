@@ -61,6 +61,8 @@ func ReadCSV(r io.Reader) (*table.Table, error) {
 	if err != nil {
 		return nil, err
 	}
+	// csv.Reader enforces the same field count on every record (so rec[0] exists
+	// and rows can't be ragged). Don't set FieldsPerRecord = -1 here.
 	for i, rec := range recs[1:] {
 		roll, err := strconv.Atoi(strings.TrimSpace(rec[0]))
 		if err != nil {

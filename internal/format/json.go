@@ -27,6 +27,9 @@ func ReadJSON(r io.Reader) (*table.Table, error) {
 	if err := dec.Decode(&jt); err != nil {
 		return nil, err
 	}
+	if dec.More() {
+		return nil, fmt.Errorf("json: extra data after the table")
+	}
 	t, err := build(jt.Name, jt.Dice, jt.Odds)
 	if err != nil {
 		return nil, err
